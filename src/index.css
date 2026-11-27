@@ -1,0 +1,164 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --color-void: #050608;
+  --color-slate: #0d1017;
+  --color-cyan: #00f0ff;
+  --color-magenta: #ff0055;
+  --color-pupil: #00ff94;
+  --font-mono: "JetBrains Mono";
+  --font-display: "Space Grotesk";
+
+  font-family: var(--font-display), sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--color-void);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--color-void);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-void);
+  color: #f4f7fb;
+}
+
+body::before {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  content: "";
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgb(0 0 0 / 12%) 4px
+  );
+}
+
+.intro-blueprint {
+  background-color: var(--color-void);
+  background-image:
+    linear-gradient(rgb(0 240 255 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 240 255 / 7%) 1px, transparent 1px),
+    radial-gradient(ellipse at 72% 54%, rgb(0 240 255 / 8%), transparent 48%);
+  background-size: 44px 44px, 44px 44px, auto;
+}
+
+.math-expression {
+  font-family: var(--font-mono), monospace;
+  text-shadow: 0 0 22px rgb(0 240 255 / 22%);
+}
+
+.math-expression sub,
+.math-expression sup {
+  font-size: 0.55em;
+  line-height: 0;
+}
+
+.paper-deck {
+  perspective: 1200px;
+}
+
+.portfolio-hero {
+  background-image:
+    linear-gradient(rgb(0 240 255 / 3%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 240 255 / 3%) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.chromatic-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  color: currentColor;
+}
+
+.chromatic-cyan {
+  color: var(--color-cyan);
+  clip-path: inset(0 0 52% 0);
+}
+
+.chromatic-magenta {
+  color: var(--color-magenta);
+  clip-path: inset(48% 0 0 0);
+}
+
+.hero-name:hover .chromatic-cyan {
+  opacity: 0.72;
+  animation: chromatic-cyan 240ms steps(2, end) infinite;
+}
+
+.hero-name:hover .chromatic-magenta {
+  opacity: 0.65;
+  animation: chromatic-magenta 280ms steps(2, end) infinite;
+}
+
+@keyframes chromatic-cyan {
+  0%, 100% { transform: translate(2px, -1px); }
+  50% { transform: translate(-1px, 1px); }
+}
+
+@keyframes chromatic-magenta {
+  0%, 100% { transform: translate(-2px, 1px); }
+  50% { transform: translate(1px, -1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-name:hover .chromatic-cyan,
+  .hero-name:hover .chromatic-magenta {
+    animation: none;
+  }
+}
+
+::selection {
+  color: var(--color-void);
+  background: var(--color-cyan);
+}
+
+* {
+  scrollbar-color: var(--color-cyan) var(--color-void);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid var(--color-void);
+  border-radius: 999px;
+  background: var(--color-cyan);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-pupil);
+}
