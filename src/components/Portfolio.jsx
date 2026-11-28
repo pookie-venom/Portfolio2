@@ -1,4 +1,8 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
+import CodeforcesWidget from "./CodeforcesWidget.jsx";
+import ManifoldSection from "./ManifoldSection.jsx";
+import PortfolioPanels from "./PortfolioPanels.jsx";
 
 const platforms = [
   {
@@ -33,7 +37,7 @@ function CornerBrackets() {
   );
 }
 
-function BentoCard({ children, className = "", accent = "cyan", delay = 0 }) {
+function BentoCard({ children, className = "", accent = "cyan", delay = 0, onClick, ariaLabel }) {
   const glow = accent === "pupil"
     ? "rgba(0,255,148,0.22)"
     : accent === "magenta"
@@ -47,6 +51,20 @@ function BentoCard({ children, className = "", accent = "cyan", delay = 0 }) {
 
   return (
     <motion.article
+      role={onClick ? "group" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={onClick ? ariaLabel : undefined}
+      aria-roledescription={onClick ? "interactive card" : undefined}
+      aria-keyshortcuts={onClick ? "Enter Space" : undefined}
+      style={{ cursor: onClick ? "pointer" : undefined }}
+      onClick={onClick}
+      onKeyDown={onClick ? (event) => {
+        if (event.target instanceof Element && event.target.closest("a, button, input, textarea, select")) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      } : undefined}
       className={`group relative isolate overflow-hidden border border-white/10 bg-slate p-5 sm:p-6 ${className}`}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -83,6 +101,8 @@ function SocialLink({ platform }) {
 }
 
 export default function Portfolio({ onReplayIntro }) {
+  const [activePanel, setActivePanel] = useState(null);
+
   return (
     <main className="overflow-hidden">
       <section className="portfolio-hero relative flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center px-5 py-20 text-center sm:px-8">
@@ -137,7 +157,7 @@ export default function Portfolio({ onReplayIntro }) {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
-          <BentoCard className="min-h-[320px] sm:col-span-2 lg:col-span-4 lg:min-h-[350px]" delay={0.02}>
+          <BentoCard className="min-h-[320px] sm:col-span-2 lg:col-span-4 lg:min-h-[350px]" delay={0.02} onClick={() => setActivePanel("research")} ariaLabel="Open AI research reproduction analysis">
             <div className="relative z-10 flex h-full flex-col justify-between gap-8 lg:flex-row lg:gap-5">
               <div className="flex max-w-2xl flex-col">
                 <div className="mb-5 flex flex-wrap items-center gap-2">
@@ -169,25 +189,8 @@ export default function Portfolio({ onReplayIntro }) {
             </div>
           </BentoCard>
 
-          <BentoCard accent="pupil" className="min-h-[260px] sm:col-span-1 lg:col-span-2" delay={0.08}>
-            <div className="relative z-10 flex h-full flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div className="font-mono text-[0.55rem] tracking-[0.16em] text-pupil/65">COMPETITIVE PROGRAMMING</div>
-                <span className="font-mono text-lg text-pupil/70" aria-hidden="true">↗</span>
-              </div>
-              <div>
-                <h3 className="font-display text-xl font-semibold text-white">Codeforces</h3>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="font-mono text-4xl font-semibold tracking-tight text-pupil sm:text-5xl">1200+</span>
-                  <span className="font-mono text-xs text-pupil/60">RATING</span>
-                </div>
-                <div className="mt-4 inline-flex items-center gap-2 border border-pupil/35 bg-pupil/[0.08] px-2.5 py-1.5 font-mono text-[0.58rem] tracking-[0.14em] text-pupil">
-                  <span className="h-1.5 w-1.5 rounded-full bg-pupil shadow-[0_0_8px_var(--color-pupil)]" />
-                  PUPIL
-                </div>
-              </div>
-              <div className="mt-4 border-t border-pupil/15 pt-3 font-mono text-[0.5rem] tracking-[0.12em] text-white/35">CODEFORCES RANK COLOR · #00FF94</div>
-            </div>
+          <BentoCard accent="pupil" className="min-h-[360px] sm:col-span-1 lg:col-span-2" delay={0.08}>
+            <CodeforcesWidget />
           </BentoCard>
 
           <BentoCard accent="magenta" className="min-h-[240px] sm:col-span-1 lg:col-span-2" delay={0.14}>
@@ -207,7 +210,7 @@ export default function Portfolio({ onReplayIntro }) {
             </div>
           </BentoCard>
 
-          <BentoCard className="min-h-[240px] sm:col-span-1 lg:col-span-2" delay={0.2}>
+          <BentoCard className="min-h-[275px] sm:col-span-1 lg:col-span-2" delay={0.2} onClick={() => setActivePanel("hexamind")} ariaLabel="Open HEXAMIND project deep dive">
             <div className="relative z-10 flex h-full flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="border border-cyan/25 px-2 py-1 font-mono text-[0.5rem] tracking-[0.14em] text-cyan/70">MEDTECH / AI</span>
@@ -220,11 +223,14 @@ export default function Portfolio({ onReplayIntro }) {
                 <h3 className="font-display text-2xl font-semibold tracking-tight text-white">HEXAMIND</h3>
                 <p className="mt-3 text-sm leading-relaxed text-white/55">Healthcare/MedTech project built to streamline clinical intelligence and diagnostic workflows.</p>
               </div>
-              <div className="border-t border-white/10 pt-3 font-mono text-[0.52rem] tracking-[0.12em] text-cyan/55">CLINICAL INTELLIGENCE <span className="text-white/20">·</span> DIAGNOSTIC FLOW</div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+                <span className="font-mono text-[0.52rem] tracking-[0.1em] text-cyan/55">CLINICAL INTELLIGENCE</span>
+                <a href="https://hexamind-ai-neon.vercel.app" target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="font-mono text-[0.52rem] tracking-[0.08em] text-cyan hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">LIVE DEMO ↗</a>
+              </div>
             </div>
           </BentoCard>
 
-          <BentoCard className="min-h-[240px] sm:col-span-2 lg:col-span-2" delay={0.26}>
+          <BentoCard className="min-h-[275px] sm:col-span-2 lg:col-span-2" delay={0.26} onClick={() => setActivePanel("pyreach")} ariaLabel="Open PyReach project deep dive">
             <div className="relative z-10 flex h-full flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 border border-pupil/25 bg-pupil/[0.05] px-2 py-1 font-mono text-[0.5rem] tracking-[0.13em] text-pupil/80">
@@ -236,8 +242,11 @@ export default function Portfolio({ onReplayIntro }) {
                 <h3 className="font-display text-2xl font-semibold tracking-tight text-white">PyReach</h3>
                 <p className="mt-3 text-sm leading-relaxed text-white/55">Contributions and development work for the open-source PyReach project.</p>
               </div>
-              <div className="inline-flex w-fit items-center gap-2 border border-white/10 bg-black/25 px-2.5 py-2 font-mono text-[0.58rem] text-cyan/75">
-                <span className="text-pupil">$</span> repo::PyReach
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex w-fit items-center gap-2 border border-white/10 bg-black/25 px-2.5 py-2 font-mono text-[0.58rem] text-cyan/75">
+                  <span className="text-pupil">$</span> repo::PyReach
+                </div>
+                <a href="https://pyreach.onrender.com" target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="font-mono text-[0.52rem] tracking-[0.08em] text-cyan hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan">LIVE DEMO ↗</a>
               </div>
             </div>
           </BentoCard>
@@ -267,6 +276,8 @@ export default function Portfolio({ onReplayIntro }) {
             </div>
           </div>
         </motion.section>
+
+        <ManifoldSection />
       </section>
 
       <footer className="border-t border-white/[0.08] bg-black/20 px-5 py-5 sm:px-8">
@@ -285,6 +296,7 @@ export default function Portfolio({ onReplayIntro }) {
           </button>
         </div>
       </footer>
+      <PortfolioPanels panel={activePanel} onClose={() => setActivePanel(null)} />
     </main>
   );
 }

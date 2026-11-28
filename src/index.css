@@ -93,6 +93,11 @@ body::before {
   color: currentColor;
 }
 
+article[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
 .chromatic-cyan {
   color: var(--color-cyan);
   clip-path: inset(0 0 52% 0);
